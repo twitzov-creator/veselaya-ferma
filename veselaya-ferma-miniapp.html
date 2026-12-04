@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#4f8b37">
+<title>Весёлая ферма — Telegram Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--wood:#8a542d;--wood2:#b9793d;--cream:#fff3d2;--green:#4c913c;--gold:#f6c95d;--ink:#3c321e}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#8ed2f1 0 180px,#8dc65e 180px);font-family:system-ui,Arial,sans-serif;color:var(--ink);user-select:none}
+button{font:800 14px system-ui;border:2px solid #a66d2f;border-radius:12px;padding:10px;background:linear-gradient(#ffe18a,#f4bd4b);color:#553a18;box-shadow:0 3px 0 #96602d;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #96602d}button:disabled{opacity:.4;filter:grayscale(.6)}
+#app{max-width:1180px;margin:auto;padding:9px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff3d2;border:4px solid var(--wood2);border-radius:18px;padding:8px 11px;box-shadow:0 4px 0 var(--wood)}
+.brand{font-size:clamp(17px,3vw,24px);font-weight:1000;color:#39742d;text-shadow:1px 2px #d3e8a5}
+.stats{display:flex;gap:6px;flex-wrap:wrap}.stat{background:#fff;border:2px solid #e2c47e;border-radius:22px;padding:6px 10px;font-weight:900;font-size:13px}
+.head-actions{display:flex;gap:6px}
+#game{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:10px;margin-top:10px}
+#farm{position:relative;min-height:570px;overflow:hidden;border:6px solid var(--wood);border-radius:20px;background:linear-gradient(#a9dff5 0 105px,#83c956 105px 100%);box-shadow:inset 0 0 0 3px #e8c77b}
+#farm:before{content:"";position:absolute;inset:110px 0 0;background:radial-gradient(#ffffff30 1px,transparent 1px);background-size:22px 22px}
+.scenery{height:105px;display:flex;align-items:center;justify-content:space-around;font-size:clamp(27px,5vw,44px);background:linear-gradient(#9bdcf5,#d6f3ff);border-bottom:4px solid #8eaf4c}
+#farmtop{position:absolute;top:110px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;z-index:3;pointer-events:none}
+.badge{background:#fff6d9eF;border:2px solid #b57c39;border-radius:12px;padding:5px 9px;font-size:12px;font-weight:900}
+#plots{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(58px,1fr));gap:9px;padding:48px 12px 125px}
+.plot{height:90px;position:relative;border:3px solid #774a27;border-radius:14px;background:linear-gradient(#b77a42,#87512c);box-shadow:inset 0 4px #d39b5b;display:flex;align-items:center;justify-content:center;flex-direction:column;color:white;text-shadow:0 2px #49301a;font-size:30px;cursor:pointer}
+.plot.ready{background:linear-gradient(#85c94d,#55943b);border-color:#397a2e}.plot small{font-size:10px;font-weight:900}.plot .bar{height:5px;width:75%;background:#3c2b18;border-radius:5px;margin-top:4px;overflow:hidden}.plot .bar i{display:block;height:100%;background:#ffe16b}
+#yard{position:absolute;bottom:8px;left:8px;right:8px;min-height:92px;border:3px dashed #4c8737;border-radius:14px;background:#b8e28a88;display:flex;gap:7px;align-items:flex-end;flex-wrap:wrap;padding:6px;z-index:2}
+.creature{font-size:35px;line-height:1;filter:drop-shadow(0 2px 1px #0004);position:relative;animation:bob 2.2s ease-in-out infinite;cursor:pointer}.creature small{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);font-size:9px;background:#fff4cf;color:#49331c;text-shadow:none;border-radius:7px;padding:1px 4px;white-space:nowrap}
+@keyframes bob{50%{transform:translateY(-4px)}}
+#alert{display:none;position:absolute;z-index:8;top:128px;left:50%;transform:translateX(-50%);background:#fff0d2;border:3px solid #b43c25;border-radius:15px;padding:8px 12px;font-weight:1000;color:#9a2d1b;white-space:nowrap;box-shadow:0 4px 10px #0004;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:translateX(-50%) scale(1.05)}}
+#panel{background:var(--cream);border:4px solid var(--wood2);border-radius:18px;padding:10px;box-shadow:0 4px 0 var(--wood);align-self:start}
+h3{margin:2px 0 8px;color:#39742d} .tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tools button{min-height:61px;padding:6px 3px;font-size:12px}
+#selected{font-size:12px;background:#f3e4bd;padding:8px;border-radius:10px;margin-top:9px;min-height:55px;line-height:1.4}
+#feed{font-size:12px;background:#f3e4bd;padding:8px;border-radius:10px;margin-top:8px;min-height:75px;max-height:130px;overflow:auto;line-height:1.4}
+#bottom{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+#bottom button{min-height:48px}
+#inventory{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;background:#fff4d5;border:3px solid #c28c45;border-radius:14px;padding:8px}
+.item{font-size:12px;font-weight:900;background:#fff;border:1px solid #d8bd7c;border-radius:9px;padding:5px 7px}
+#modal{display:none;position:fixed;inset:0;z-index:30;background:#172817b8;align-items:center;justify-content:center;padding:12px}
+.dialog{width:min(520px,100%);max-height:88dvh;overflow:auto;background:#fff5d8;border:4px solid #b87c39;border-radius:20px;padding:15px;box-shadow:0 10px 30px #0006}
+.dialog h2{margin:0 0 10px;color:#39742d}.entry{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #e3d0a1;padding:9px 0;font-size:13px}.entry b{display:block}.entry small{color:#66563b}.entry button{white-space:nowrap}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#toast{position:fixed;z-index:50;bottom:16px;left:50%;transform:translateX(-50%);background:#263f24;color:white;padding:10px 16px;border-radius:20px;display:none;font-weight:800;text-align:center;max-width:90%}
+@media(max-width:760px){#app{padding:6px}#game{grid-template-columns:1fr}#farm{min-height:490px}#plots{gap:6px;padding:46px 8px 125px}.plot{height:75px;font-size:26px}#panel{order:2}.tools{grid-template-columns:repeat(4,1fr)}.tools button{min-height:55px;font-size:10px}#bottom{grid-template-columns:repeat(3,1fr)}#bottom button{font-size:12px;padding:8px 4px}.stat{font-size:11px;padding:5px 7px}}
+@media(min-width:761px){#app{padding:16px}#farm{min-height:650px}#plots{gap:13px;padding:54px 18px 140px}.plot{height:105px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand">🌻 ВЕСЁЛАЯ ФЕРМА</div>
+ <div class="stats">
+  <div class="stat">🪙 <span id="money">100</span></div><div class="stat">⭐ Уровень <span id="level">1</span></div>
+  <div class="stat">⏱ <span id="clock">00:00</span></div><div class="stat">🎯 <span id="goalshort">0/5</span></div>
+ </div>
+ <div class="head-actions"><button onclick="openDialog('settings')">⚙️</button><button id="pause" onclick="pauseGame()">⏸ Пауза</button></div>
+</header>
+<div id="game">
+ <main id="farm">
+  <div class="scenery">☀️　☁️　🏡　🌳　☁️　🌲</div>
+  <div id="farmtop"><span class="badge" id="levelname">Уровень 1: Первые шаги</span><span class="badge">🌿 Трава: <b id="grass">5</b></span></div>
+  <div id="alert">🐻 МЕДВЕДЬ НА ФЕРМЕ!</div>
+  <div id="plots"></div><div id="yard"></div>
+ </main>
+ <aside id="panel">
+  <h3>🧰 Управление фермой</h3>
+  <div class="tools">
+   <button onclick="selectTool('grass')">🌱<br>Посадить траву</button>
+   <button onclick="selectTool('water')">💧<br>Полить</button>
+   <button onclick="selectTool('collect')">🧺<br>Собрать</button>
+   <button onclick="selectTool('cage')">🪤<br>Клетка</button>
+   <button onclick="buy('chicken')">🐔<br>Курица</button>
+   <button onclick="buy('cow')">🐄<br>Корова</button>
+   <button onclick="buy('pig')">🐖<br>Свинья</button>
+   <button onclick="buy('ostrich')">🪶<br>Страус</button>
+   <button onclick="buy('dog')">🐕<br>Собака</button>
+   <button onclick="buy('cat')">🐈<br>Кошка</button>
+   <button onclick="openDialog('factory')">🏭<br>Фабрики</button>
+   <button onclick="openDialog('animals')">🐾<br>Животные</button>
+  </div>
+  <div id="selected">Выбери действие. Нажми на пустую грядку, чтобы посадить траву.</div>
+  <div id="feed">Добро пожаловать! Выполни задание уровня, развивай хозяйство и не дай медведям разорить ферму.</div>
+ </aside>
+</div>
+<div id="inventory"></div>
+<div id="bottom">
+ <button onclick="sellGoods()">🚚 Продать груз</button><button onclick="openDialog('shop')">🏪 Магазин</button><button onclick="openDialog('goals')">📋 Задания</button><button onclick="openDialog('upgrades')">🔧 Улучшения</button><button onclick="openDialog('help')">❔ Помощь</button>
+</div>
+</div>
+<div id="modal"><div class="dialog" id="dialog"></div></div><div id="toast"></div>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#4f8b37');tg.setBackgroundColor('#8ed2f1')}catch(e){}}
+const $=id=>document.getElementById(id);
+const animalInfo={
+ chicken:{name:'Курица',emoji:'🐔',price:25,product:'egg',period:18,feed:1},
+ cow:{name:'Корова',emoji:'🐄',price:75,product:'milk',period:28,feed:2},
+ pig:{name:'Свинья',emoji:'🐖',price:55,product:'meat',period:25,feed:2},
+ ostrich:{name:'Страус',emoji:'🪶',price:110,product:'feather',period:35,feed:2},
+ dog:{name:'Собака',emoji:'🐕',price:65,product:null,period:0,feed:1},
+ cat:{name:'Кошка',emoji:'🐈',price:60,product:null,period:0,feed:1}
+};
+const productInfo={egg:{name:'Яйца',emoji:'🥚',price:12},milk:{name:'Молоко',emoji:'🥛',price:22},meat:{name:'Мясо',emoji:'🥩',price:20},feather:{name:'Перья',emoji:'🪶',price:35},flour:{name:'Мука',emoji:'🌾',price:38},cake:{name:'Пирог',emoji:'🥧',price:95}};
+const levels=[
+ {name:'Первые шаги',goal:{type:'product',key:'egg',count:5},reward:80,attack:55},
+ {name:'Молочная ферма',goal:{type:'animal',key:'cow',count:1},reward:120,attack:48},
+ {name:'Хитрые хищники',goal:{type:'bear',count:2},reward:150,attack:38},
+ {name:'Своя пекарня',goal:{type:'product',key:'cake',count:3},reward:220,attack:45},
+ {name:'Большое хозяйство',goal:{type:'money',count:500},reward:300,attack:40},
+ {name:'Птичий двор',goal:{type:'animal',key:'ostrich',count:2},reward:400,attack:35},
+ {name:'Фермерская империя',goal:{type:'product',key:'feather',count:12},reward:600,attack:30}
+];
+let S={money:100,level:1,grass:5,plots:Array(12).fill(0),animals:[],goods:{egg:0,milk:0,meat:0,feather:0,flour:0,cake:0},factories:{mill:0,bakery:0},tool:'grass',cages:0,bears:[],seconds:0,paused:false,water:5,upgrades:{truck:1,warehouse:20,guard:0},stats:{bears:0,produced:{},earned:0},sound:false};
+let toastTimer,modalPage='';
+function notify(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',2100)}
+function say(t){$('feed').innerHTML=t+'<br>'+ $('feed').innerHTML}
+function fmtTime(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function count(type){return S.animals.filter(a=>a.type===type).length}
+function totalAnimals(){return S.animals.length}
+function productCount(k){return S.goods[k]||0}
+function addProduct(k,n=1){S.goods[k]=(S.goods[k]||0)+n;S.stats.produced[k]=(S.stats.produced[k]||0)+n}
+function currentLevel(){return levels[Math.min(S.level-1,levels.length-1)]}
+function objectiveProgress(){let g=currentLevel().goal;if(g.type==='product')return S.stats.produced[g.key]||0;if(g.type==='animal')return count(g.key);if(g.type==='bear')return S.stats.bears;if(g.type==='money')return S.stats.earned;return 0}
+function objectiveDone(){return objectiveProgress()>=currentLevel().goal.count}
+function render(){
+ $('money').textContent=S.money;$('level').textContent=S.level;$('clock').textContent=fmtTime(S.seconds);$('grass').textContent=S.grass;
+ let g=currentLevel().goal;$('goalshort').textContent=Math.min(objectiveProgress(),g.count)+'/'+g.count;$('levelname').textContent='Уровень '+S.level+': '+currentLevel().name;
+ $('plots').innerHTML=S.plots.map((p,i)=>{let ready=p>=100;return `<div class="plot ${ready?'ready':''}" onclick="plotTap(${i})">${p===0?'🟫':ready?'🌿':'🌱'}<small>${p===0?'Пустая земля':ready?'Трава готова':Math.floor(p)+'%'}</small>${p>0&&!ready?`<div class="bar"><i style="width:${p}%"></i></div>`:''}</div>`}).join('');
+ $('yard').innerHTML=S.animals.map((a,i)=>{let inf=animalInfo[a.type];let status=a.hungry?'Голодна':a.productReady?'Продукт готов':a.type==='dog'?'Охрана':a.type==='cat'?'Сборщик':'Здорово';return `<span class="creature" title="${inf.name}" onclick="animalTap(${i})">${inf.emoji}<small>${status}</small></span>`}).join('')+S.bears.map((b,i)=>`<span class="creature" onclick="bearTap(${i})">🐻<small>ХИЩНИК</small></span>`).join('');
+ $('inventory').innerHTML='<b style="width:100%">📦 Склад:</b>'+Object.keys(productInfo).map(k=>`<span class="item">${productInfo[k].emoji} ${productCount(k)} ${productInfo[k].name}</span>`).join('')+`<span class="item">🪤 Клетки: ${S.cages}</span><span class="item">💧 Вода: ${S.water}</span>`;
+ $('pause').textContent=S.paused?'▶ Продолжить':'⏸ Пауза';
+}
+function selectTool(t){S.tool=t;let names={grass:'Посадка травы: нажми на пустую грядку.',water:'Полив: нажми на участок с травой, чтобы ускорить рост.',collect:'Сбор: нажми на готовую траву или собери всё кнопкой.',cage:'Клетка: нажми на медведя, чтобы поймать его.'};$('selected').textContent=names[t];}
+function plotTap(i){if(S.paused)return;let p=S.plots[i];if(S.tool==='grass'){if(p!==0)return notify('Здесь уже что-то растёт');if(S.grass<=0)return notify('Трава закончилась — купи семена в магазине');S.grass--;S.plots[i]=1;say('🌱 Посеяли траву. Через некоторое время она вырастет.')}
+else if(S.tool==='water'){if(p===0)return notify('Сначала посади траву');if(S.water<=0)return notify('Вода закончилась');S.water--;S.plots[i]=Math.min(100,p+35);say('💧 Грядка полита.')}
+else if(S.tool==='collect'){if(p<100)return notify('Трава ещё не выросла');S.plots[i]=0;S.grass+=3;say('🌿 Собрали траву: +3 к запасу.')}
+else if(S.tool==='cage')notify('Клетку ставят на медведя — нажми на него внизу поля.');
+render();checkGoal()}
+function animalTap(i){let a=S.animals[i];if(a.productReady){addProduct(a.product);a.productReady=false;say(productInfo[a.product].emoji+' Получен продукт: '+productInfo[a.product].name);checkGoal()}else if(a.hungry){if(S.grass<a.feed)return notify('Не хватает травы для кормления');S.grass-=a.feed;a.hungry=false;a.hunger=0;say('Животное накормлено.')}else notify(animalInfo[a.type].name+': '+(a.type==='dog'?'охраняет ферму':a.type==='cat'?'подбирает готовые продукты':'ждёт кормления или продукции'));render()}
+function buy(type){let inf=animalInfo[type];if(S.money<inf.price)return notify('Не хватает монет');if(totalAnimals()>=18)return notify('На ферме нет места');S.money-=inf.price;S.animals.push({type,hungry:false,hunger:0,age:0,productReady:false});say('Куплено животное: '+inf.name);render();checkGoal()}
+function bearTap(i){if(S.cages<=0){notify('Нужна клетка! Купи её в магазине.');return}S.cages--;S.bears.splice(i,1);S.stats.bears++;S.money+=35;S.stats.earned+=35;say('🪤 Медведь пойман! Награда +35 монет.');render();checkGoal()}
+function plantAll(){let planted=0;for(let i=0;i<S.plots.length&&S.grass>0;i++)if(S.plots[i]===0){S.plots[i]=1;S.grass--;planted++}say('Посажено участков: '+planted);render()}
+function collectAll(){let n=0;S.plots=S.plots.map(p=>{if(p>=100){n++;return 0}return p});S.grass+=n*3;if(n)say('Собрано '+n+' участков травы.');else notify('Пока нет готовой травы');render()}
+function feedAnimals(){let fed=0;for(let a of S.animals){if(a.hungry&&S.grass>=animalInfo[a.type].feed){S.grass-=animalInfo[a.type].feed;a.hungry=false;a.hunger=0;fed++}}say('Накормлено животных: '+fed);render()}
+function sellGoods(){let total=0,parts=[];for(let k in S.goods){let n=S.goods[k]||0;if(n){let val=n*productInfo[k].price;total+=val;parts.push(n+' '+productInfo[k].name);S.goods[k]=0}}if(!total)return notify('На складе пока нет продукции');let payout=total*S.upgrades.truck;S.money+=payout;S.stats.earned+=payout;say('🚚 Груз продан: '+parts.join(', ')+'. Выручка '+payout+' монет.');render();checkGoal()}
+function buyItem(id){let items={grass:{price:20,run:()=>S.grass+=12},water:{price:15,run:()=>S.water+=5},cage:{price:30,run:()=>S.cages+=2},truck:{price:140,run:()=>S.upgrades.truck++},mill:{price:180,run:()=>S.factories.mill=1},bakery:{price:260,run:()=>{if(!S.factories.mill)return notify('Сначала построй мельницу');S.factories.bakery=1}},doghouse:{price:160,run:()=>S.upgrades.guard++}};let x=items[id];if(S.money<x.price)return notify('Не хватает монет');S.money-=x.price;x.run();say('Покупка выполнена.');render();openDialog(modalPage||'shop')}
+function openDialog(page){modalPage=page;let title='',body='';
+if(page==='shop'){title='🏪 Магазин';body=entry('🌱 Семена травы ×12','20 монет','buyItem("grass")')+entry('💧 Вода ×5','15 монет','buyItem("water")')+entry('🪤 Две клетки','30 монет','buyItem("cage")')+entry('🚚 Улучшенный грузовик','140 монет','buyItem("truck")')+entry('🐕 Будка охраны','160 монет','buyItem("doghouse")')}
+if(page==='factory'){title='🏭 Производственные здания';body=entry('🌾 Мельница','180 монет — превращает 2 зерна в муку','buyItem("mill")')+entry('🥧 Пекарня','260 монет — превращает муку и яйца в пироги','buyItem("bakery")')+`<p>Мельница: ${S.factories.mill?'построена':'не построена'}<br>Пекарня: ${S.factories.bakery?'построена':'не построена'}</p><button onclick="processGoods()">Запустить производство</button>`}
+if(page==='animals'){title='🐾 Животные на ферме';body=Object.keys(animalInfo).map(k=>`<div class="entry"><span>${animalInfo[k].emoji} ${animalInfo[k].name}<small>На ферме: ${count(k)}</small></span><button onclick="buy('${k}')">Купить ${animalInfo[k].price}🪙</button></div>`).join('')}
+if(page==='upgrades'){title='🔧 Улучшения';body=entry('🚚 Грузовик ×'+S.upgrades.truck,'Каждый уровень повышает выручку','buyItem("truck")')+entry('🛡️ Охрана','Уменьшает риск потери животных при нападении','buyItem("doghouse")')+entry('📦 Склад','Вместимость склада: '+S.upgrades.warehouse+' единиц','upgradeWarehouse()')}
+if(page==='goals'){let g=currentLevel().goal;let desc=g.type==='product'?'Произвести '+g.count+' '+productInfo[g.key].name:g.type==='animal'?'Купить '+g.count+' '+animalInfo[g.key].name:g.type==='bear'?'Поймать '+g.count+' медведей:' : 'Заработать '+g.count+' монет';body=`<p><b>Уровень ${S.level}: ${currentLevel().name}</b></p><p>${desc}</p><p>Прогресс: ${objectiveProgress()} / ${g.count}</p><p>Награда за прохождение: ${currentLevel().reward} монет.</p><button onclick="checkGoal()">Проверить задание</button>`;title='📋 Задание уровня'}
+if(page==='settings'){title='⚙️ Настройки';body=`<div class="entry"><span>Звуковые эффекты</span><button onclick="S.sound=!S.sound;openDialog('settings')">${S.sound?'🔊 Включены':'🔇 Выключены'}</button></div><div class="entry"><span>Скорость игры</span><b>Обычная</b></div><div class="entry"><span>Сохранение</span><b>Отключено</b></div><p>Игра работает в текущем открытом сеансе. После закрытия страницы прогресс сбрасывается.</p>`}
+if(page==='help'){title='❔ Как играть';body=`<p>🌱 Выбери посадку и нажми на пустую грядку. Трава растёт со временем.</p><p>🐄 Покупай животных. Когда они голодны, корми их травой. Через время животные производят товары.</p><p>🐻 Медведи иногда нападают на ферму. Покупай клетки и нажимай на медведя. Собаки защищают от нападений.</p><p>🐈 Кошки автоматически подбирают готовые продукты. Собирай продукцию и продавай грузовиком.</p><p>🏭 Строй мельницу и пекарню, чтобы перерабатывать товары. Выполняй цели уровней.</p>`}
+$('dialog').innerHTML=`<h2>${title}</h2>${body}<div class="dialog-actions"><button onclick="closeDialog()">Закрыть</button></div>`;$('modal').style.display='flex'}
+function entry(a,b,fn){return `<div class="entry"><span><b>${a}</b><small>${b}</small></span><button onclick='${fn}'>Купить</button></div>`}
+function closeDialog(){$('modal').style.display='none'}
+function upgradeWarehouse(){if(S.money<100)return notify('Не хватает монет');S.money-=100;S.upgrades.warehouse+=20;render();openDialog('upgrades')}
+function processGoods(){if(!S.factories.mill){notify('Построй мельницу');return}let made=0;if(S.goods.egg>=2){S.goods.egg-=2;addProduct('flour');made++}if(S.factories.bakery&&S.goods.flour>=1&&S.goods.egg>=1){S.goods.flour--;S.goods.egg--;addProduct('cake');made++}if(made)say('Фабрика произвела товары.');else notify('Не хватает сырья для производства');render();openDialog('factory');checkGoal()}
+function checkGoal(){if(!objectiveDone())return;let reward=currentLevel().reward;S.money+=reward;S.stats.earned+=reward;say('🏆 Задание выполнено! Получено '+reward+' монет.');if(S.level<levels.length){S.level++;S.grass+=5;S.cages++;say('Открыт уровень '+S.level+'!');}else{S.level=1;say('Ты прошёл все этапы! Начинается новый круг испытаний.')}render()}
+function pauseGame(){S.paused=!S.paused;render();notify(S.paused?'Игра остановлена':'Игра продолжается')}
+function tick(){if(S.paused)return;S.seconds++;
+ S.plots=S.plots.map(p=>p>0&&p<100?Math.min(100,p+2):p);
+ if(S.seconds%9===0)S.water=Math.min(20,S.water+1);
+ if(S.seconds%13===0){let fed=0;for(let a of S.animals){if(a.type==='dog'||a.type==='cat')continue;if(!a.hungry){a.hunger++;if(a.hunger>=3){a.hungry=true;say(animalInfo[a.type].emoji+' Животное проголодалось — покорми его!')}}else if(S.grass>=animalInfo[a.type].feed){S.grass-=animalInfo[a.type].feed;a.hungry=false;a.hunger=0;fed++}}}
+ if(S.seconds%17===0){for(let a of S.animals){if(a.type==='dog'||a.type==='cat'||a.hungry)continue;if(Math.random()<.8)a.productReady=true}}
+ if(S.seconds%11===0){let cats=count('cat');if(cats){for(let k in S.goods){}let ready=S.animals.filter(a=>a.productReady);if(ready.length){let a=ready[0];addProduct(a.product);a.productReady=false;say('🐈 Кошка подобрала '+productInfo[a.product].name+'.')}}}
+ if(S.seconds%currentLevel().attack===0&&totalAnimals()>0){let guard=count('dog')+S.upgrades.guard;if(Math.random()>.25){if(guard>0){say('🐕 Собака прогнала медведя!');}else{S.bears.push({});$('alert').style.display='block';setTimeout(()=>$('alert').style.display='none',3500);say('🚨 Медведь напал! Поймай его клеткой!');if(Math.random()<.25){let victim=S.animals.findIndex(a=>a.type!=='dog'&&a.type!=='cat');if(victim>=0){let lost=S.animals.splice(victim,1)[0];say('Медведь унёс '+animalInfo[lost.type].name+'!')}}}}}
+ render();checkGoal()}
+function sellGoods(){let sum=0;for(let k in S.goods){sum+=(S.goods[k]||0)*productInfo[k].price;S.goods[k]=0}if(!sum)return notify('Склад пуст');let payout=sum*S.upgrades.truck;S.money+=payout;S.stats.earned+=payout;say('Груз продан за '+payout+' монет.');render();checkGoal()}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeDialog()});
+S.animals.push({type:'chicken',hungry:false,hunger:0,productReady:false},{type:'chicken',hungry:false,hunger:0,productReady:false});
+selectTool('grass');render();setInterval(tick,1000);
+</script>
+</body></html>
